@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteForever
@@ -71,6 +72,7 @@ fun ProfileRoute(
     onBack: () -> Unit,
     onPlaylists: () -> Unit,
     onReviews: () -> Unit,
+    onStats: () -> Unit,
     onChangePassword: () -> Unit,
     onAbout: () -> Unit,
     onDatabase: () -> Unit,
@@ -87,6 +89,7 @@ fun ProfileRoute(
         onBack = onBack,
         onPlaylists = onPlaylists,
         onReviews = onReviews,
+        onStats = onStats,
         onChangePassword = onChangePassword,
         onAbout = onAbout,
         onDatabase = onDatabase,
@@ -137,6 +140,7 @@ fun ProfileScreen(
     onBack: () -> Unit,
     onPlaylists: () -> Unit,
     onReviews: () -> Unit,
+    onStats: () -> Unit,
     onChangePassword: () -> Unit,
     onAbout: () -> Unit,
     onDatabase: () -> Unit,
@@ -165,6 +169,8 @@ fun ProfileScreen(
                     StatCard(state.playlistCount, R.string.profile_stat_playlists, onPlaylists, Modifier.weight(1f))
                     StatCard(state.reviewCount, R.string.profile_stat_reviews, onReviews, Modifier.weight(1f))
                 }
+
+                ProfileRow(Icons.Outlined.BarChart, R.string.stats_title, stringResource(R.string.stats_hint), onClick = onStats)
 
                 GroupTitle(R.string.profile_group_account)
                 ProfileRow(Icons.Outlined.Edit, R.string.profile_rename, state.user?.name) {
@@ -333,7 +339,7 @@ private fun ProfilePreview() {
     MuzKatalogTheme {
         ProfileScreen(
             state = ProfileUiState(User(1, "Айгерім", "aigerim@example.com"), playlistCount = 3, reviewCount = 5),
-            onBack = {}, onPlaylists = {}, onReviews = {}, onChangePassword = {}, onAbout = {}, onDatabase = {}, onToggleYoutube = {},
+            onBack = {}, onPlaylists = {}, onReviews = {}, onStats = {}, onChangePassword = {}, onAbout = {}, onDatabase = {}, onToggleYoutube = {},
             onOpenDialog = {}
         )
     }

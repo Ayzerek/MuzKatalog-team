@@ -35,8 +35,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.delay
 import kz.student.muzkatalog.R
+import kz.student.muzkatalog.domain.model.KuiHistory
 import kz.student.muzkatalog.domain.model.Lyrics
 import kz.student.muzkatalog.player.PlayerState
+import kz.student.muzkatalog.ui.kui.StoryText
 import kz.student.muzkatalog.ui.theme.LyricsStyle
 import kz.student.muzkatalog.ui.theme.Spacing
 
@@ -55,10 +57,11 @@ fun LyricsPane(
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val story = state.track?.let(KuiHistory::story)
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = stringResource(R.string.lyrics_title),
+                text = stringResource(if (lyrics == null && story != null) R.string.kui_history else R.string.lyrics_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .weight(1f)
@@ -75,6 +78,8 @@ fun LyricsPane(
         }
         when {
             lyrics != null -> LyricsLines(lyrics, state, onSeek)
+            // Күйдің сөзі болмайды: орнына тарихын көрсетеміз
+            story != null -> StoryText(story)
             isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> Column(
                 modifier = Modifier

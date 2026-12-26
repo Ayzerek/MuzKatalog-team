@@ -1,6 +1,7 @@
 package kz.student.muzkatalog.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -11,6 +12,13 @@ import kz.student.muzkatalog.data.local.entity.ListenHistoryEntity
 import kz.student.muzkatalog.data.local.entity.LyricsEntity
 import kz.student.muzkatalog.data.local.entity.TrackEntity
 import kz.student.muzkatalog.data.local.entity.TrackReactionEntity
+import kz.student.muzkatalog.domain.model.ArtistPlays
+import kz.student.muzkatalog.domain.model.GenrePlays
+
+/** Статистика сұранысының нәтижесі. */
+data class ListeningTotals(val plays: Int, val tracks: Int, val artists: Int)
+
+data class TrackPlaysRow(@Embedded val track: TrackEntity, val plays: Int)
 
 /** Әр пайдаланушының музыкасы: ұнағандары, тарихы, жазылымдары. */
 @Dao
@@ -70,6 +78,47 @@ interface UserMusicDao {
         """
     )
     fun observeHistory(userId: Long): Flow<List<TrackEntity>>
+
+    // --- Статистика ---
+
+    @Query(
+        """
+        SELECT COALESCE(SUM(h.playCount), 0) AS plays, COUNT(*) AS tracks, COUNT(DISTINCT t.artistName) AS artists
+        FROM listen_history h INNER JOIN tracks t ON t.trackId = h.trackId
+        WHERE h.userId = :userId
+        """
+    )
+    fun observeTotals(userId: Long): Flow<ListeningTotals>
+
+    @Query(
+        """
+        SELECT t.artistName AS name, SUM(h.playCount) AS plays
+        FROM listen_history h INNER JOIN tracks t ON t.trackId = h.trackId
+        WHERE h.userId = :userId AND t.artistName != ''
+        GROUP BY t.artistName ORDER BY plays DESC, name LIMIT 5
+        """
+    )
+    fun observeTopArtists(userId: Long): Flow<List<ArtistPlays>>
+
+    @Query(
+        """
+        SELECT t.*, h.playCount AS plays
+        FROM listen_history h INNER JOIN tracks t ON t.trackId = h.trackId
+        WHERE h.userId = :userId
+        ORDER BY h.playCount DESC, h.lastPlayedAt DESC LIMIT 5
+        """
+    )
+    fun observeTopTracks(userId: Long): Flow<List<TrackPlaysRow>>
+
+    @Query(
+        """
+        SELECT c.section AS section, SUM(h.playCount) AS plays
+        FROM listen_history h INNER JOIN catalog_tracks c ON c.trackId = h.trackId
+        WHERE h.userId = :userId
+        GROUP BY c.section ORDER BY plays DESC LIMIT 5
+        """
+    )
+    fun observeTopGenres(userId: Long): Flow<List<GenrePlays>>
 
     @Query("DELETE FROM listen_history WHERE userId = :userId")
     suspend fun clearHistory(userId: Long)

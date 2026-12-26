@@ -30,6 +30,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
@@ -230,6 +231,33 @@ fun OfflineCard(count: Int, onOpen: () -> Unit, onPlay: () -> Unit) {
                 FilledIconButton(onClick = onPlay, modifier = Modifier.size(Spacing.iconLarge)) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.offline_play))
                 }
+            }
+        }
+    }
+}
+
+/** «Күй тарихы» бетіне апарады. */
+@Composable
+fun KuiHistoryCard(onOpen: () -> Unit) {
+    Surface(onClick = onOpen, shape = Radius.large, color = glass(), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m)
+        ) {
+            Icon(
+                Icons.Outlined.AutoStories,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(Spacing.xxl)
+            )
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.kui_history), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(R.string.kui_history_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

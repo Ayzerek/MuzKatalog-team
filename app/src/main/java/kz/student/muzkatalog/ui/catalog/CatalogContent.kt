@@ -71,6 +71,7 @@ fun CatalogRoute(
     waveMode: WaveMode?,
     onWave: (WaveMode) -> Unit,
     onOpenOffline: () -> Unit,
+    onKuiHistory: () -> Unit,
     onPlay: (Track, List<Track>) -> Unit,
     onArtistClick: (Artist) -> Unit,
     viewModel: CatalogViewModel = viewModel(factory = CatalogViewModel.Factory)
@@ -79,7 +80,7 @@ fun CatalogRoute(
     val sections by viewModel.sections.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     CatalogContent(
-        state, sections, playerState, waveMode, onWave, onOpenOffline, viewModel::turnOnYoutube.takeIf { !settings.usesYoutube },
+        state, sections, playerState, waveMode, onWave, onOpenOffline, onKuiHistory, viewModel::turnOnYoutube.takeIf { !settings.usesYoutube },
         viewModel::onSectionChange, onPlay, onArtistClick
     )
 }
@@ -92,6 +93,7 @@ fun CatalogContent(
     waveMode: WaveMode?,
     onWave: (WaveMode) -> Unit,
     onOpenOffline: () -> Unit,
+    onKuiHistory: () -> Unit,
     /** null – белгілі әндер қосулы, ұсынатын ештеңе жоқ. */
     onTurnOnYoutube: (() -> Unit)?,
     onSectionChange: (CatalogSection?) -> Unit,
@@ -132,9 +134,12 @@ fun CatalogContent(
                 // Сөрелер тек «Барлығы» бөлімінде: жанр таңдалса, бірден тректер
                 if (state.section == null) {
                     homeShelves(
-                        state, tracks, sections, playerState, waveMode, onWave, onOpenOffline, onTurnOnYoutube,
+                        state, tracks, sections, playerState, waveMode, onWave, onOpenOffline, onKuiHistory, onTurnOnYoutube,
                         onPlay, onArtistClick, onSectionChange
                     )
+                }
+                if (state.section == CatalogSection.KUI) {
+                    item(key = "kui", span = { GridItemSpan(maxLineSpan) }) { KuiHistoryCard(onKuiHistory) }
                 }
                 item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
                     CatalogHeader(
@@ -169,6 +174,7 @@ private fun LazyGridScope.homeShelves(
     waveMode: WaveMode?,
     onWave: (WaveMode) -> Unit,
     onOpenOffline: () -> Unit,
+    onKuiHistory: () -> Unit,
     /** null – белгілі әндер қосулы, ұсынатын ештеңе жоқ. */
     onTurnOnYoutube: (() -> Unit)?,
     onPlay: (Track, List<Track>) -> Unit,
@@ -191,6 +197,7 @@ private fun LazyGridScope.homeShelves(
     shelf("recent", home.recent.isNotEmpty()) { RecentGrid(home.recent, playerState, onPlay) }
     shelf("trending", state.trending.isNotEmpty()) { TrendingShelf(state.trending, playerState, onPlay) }
     shelf("artists", state.artists.isNotEmpty()) { ArtistCarousel(state.artists, onArtistClick) }
+    shelf("kui", CatalogSection.KUI in sections) { KuiHistoryCard(onKuiHistory) }
     val trackOfDay = state.trackOfDay(LocalDate.now().toEpochDay())
     home.genres.forEachIndexed { index, (genre, genreTracks) ->
         shelf("genre-$genre", true) {

@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import kz.student.muzkatalog.data.local.dao.ListeningTotals
+import kz.student.muzkatalog.data.local.dao.TrackPlaysRow
 import kz.student.muzkatalog.data.local.dao.UserMusicDao
 import kz.student.muzkatalog.data.local.entity.FollowedArtistEntity
 import kz.student.muzkatalog.data.local.entity.ListenHistoryEntity
@@ -14,6 +16,9 @@ import kz.student.muzkatalog.data.local.entity.TrackReactionEntity
 import kz.student.muzkatalog.data.remote.LrclibApi
 import kz.student.muzkatalog.data.remote.dto.LrclibLyricsDto
 import kz.student.muzkatalog.domain.model.Artist
+import kz.student.muzkatalog.domain.model.ArtistPlays
+import kz.student.muzkatalog.domain.model.CatalogSection
+import kz.student.muzkatalog.domain.model.GenrePlays
 import kz.student.muzkatalog.domain.model.Reaction
 import kz.student.muzkatalog.testutil.FakeSessionStore
 import kz.student.muzkatalog.testutil.testTrack
@@ -63,6 +68,18 @@ class UserMusicRepositoryTest {
         override fun observeHistory(userId: Long): Flow<List<TrackEntity>> = history.map { l ->
             l.filter { it.userId == userId }.sortedByDescending { it.lastPlayedAt }.map { tracks.getValue(it.trackId) }
         }
+
+        private fun plays(userId: Long) = history.map { l -> l.filter { it.userId == userId }.map { tracks.getValue(it.trackId) to it.playCount } }
+        override fun observeTotals(userId: Long) = plays(userId).map { l ->
+            ListeningTotals(l.sumOf { it.second }, l.size, l.distinctBy { it.first.artistName }.size)
+        }
+        override fun observeTopArtists(userId: Long) = plays(userId).map { l ->
+            l.groupBy({ it.first.artistName }, { it.second }).map { (name, counts) -> ArtistPlays(name, counts.sum()) }.sortedByDescending { it.plays }
+        }
+        override fun observeTopTracks(userId: Long) = plays(userId).map { l ->
+            l.map { (track, count) -> TrackPlaysRow(track, count) }.sortedByDescending { it.plays }
+        }
+        override fun observeTopGenres(userId: Long) = MutableStateFlow(listOf(GenrePlays(CatalogSection.KUI, 1)))
 
         override suspend fun clearHistory(userId: Long) {
             history.value = history.value.filterNot { it.userId == userId }
@@ -172,5 +189,17 @@ class UserMusicRepositoryTest {
         repeat(2) { repository.loadLyrics(track, null) }
         assertEquals("Жол", repository.observeLyrics(9).first()?.text)
         assertEquals(3, lyricsApi.calls) // желісіз бір, содан кейін екі сұраныс; үшінші рет базадан
+    }
+
+    @Test
+    fun `статистика тыңдалым санын жинайды`() = runTest {
+        val adai = testTrack(1, "Адай").copy(artistName = "Құрманғазы")
+        val akku = testTrack(2, "Аққу").copy(artistName = "Нұрғиса Тілендиев")
+        repeat(3) { repository.recordPlay(adai) }
+        repository.recordPlay(akku)
+        val stats = repository.observeStats().first()
+        assertEquals(listOf(4, 2, 2), listOf(stats.plays, stats.tracks, stats.artists))
+        assertEquals(ArtistPlays("Құрманғазы", 3), stats.topArtists.first())
+        assertEquals("Адай" to 3, stats.topTracks.first().let { it.track.name to it.plays })
     }
 }

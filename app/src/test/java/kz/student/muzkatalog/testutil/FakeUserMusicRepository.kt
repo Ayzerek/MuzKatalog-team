@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.map
 import kz.student.muzkatalog.data.mapper.toLyrics
 import kz.student.muzkatalog.data.repository.UserMusicRepository
 import kz.student.muzkatalog.domain.model.Artist
+import kz.student.muzkatalog.domain.model.ListeningStats
 import kz.student.muzkatalog.domain.model.Lyrics
 import kz.student.muzkatalog.domain.model.Reaction
 import kz.student.muzkatalog.domain.model.Track
@@ -23,6 +24,7 @@ class FakeUserMusicRepository : UserMusicRepository {
     }
 
     override fun observeHistory(): Flow<List<Track>> = history
+    override fun observeStats(): Flow<ListeningStats> = history.map { ListeningStats(plays = it.size, tracks = it.size) }
     override suspend fun recordPlay(track: Track) {
         history.value = listOf(track) + (history.value - track)
     }

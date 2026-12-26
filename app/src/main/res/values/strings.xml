@@ -358,4 +358,18 @@
     <string name="db_trending">Трендтегі әндер</string>
     <string name="db_batches">Каталог жүктелген бөліктер</string>
     <string name="db_searches">Іздеу нәтижелері</string>
+    <string name="kui_history">Күй тарихы</string>
+    <string name="kui_history_body">Күйшілердің өмірі, күйлердің аңызы</string>
+    <string name="kui_sources">Дереккөз: %1$s</string>
+    <string name="stats_title">Менің статистикам</string>
+    <string name="stats_hint">Ең көп тыңдаған әншім, әнім, жанрым</string>
+    <string name="stats_plays">Тыңдалым</string>
+    <string name="stats_tracks">Ән</string>
+    <string name="stats_artists">Орындаушы</string>
+    <string name="stats_top_artists">Ең көп тыңдаған орындаушылар</string>
+    <string name="stats_top_tracks">Ең көп тыңдаған әндер</string>
+    <string name="stats_top_genres">Сүйікті жанрлар</string>
+    <string name="stats_times">%1$d рет</string>
+    <string name="stats_empty_title">Әзірге статистика жоқ</string>
+    <string name="stats_empty_body">Бірнеше ән тыңдаңыз, нәтижесі осында шығады</string>
 </resources>

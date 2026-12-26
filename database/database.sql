@@ -168,65 +168,65 @@ CREATE TABLE search_results (
 );
 -- ===== Мысал деректер =====
 INSERT INTO users (id, name, email, passwordHash, salt, createdAt) VALUES
-    (1, 'Айгерім Серікова', 'aigerim@example.com', 'd2RE5aJoQNMNdwtX0atSb2DDwSc7ky3bYBqOnVy6qKY=', 'iCp63F+SB0p3IbbjlhEoVQ==', 1766403600000),
-    (2, 'Нұрлан Ахметов', 'nurlan@example.com', 'MYUNzWNsn48eu6c56aDQUj6xokXoeUBXFdufrNXkYQM=', '2bIZrrddeElKHoggaUhf0g==', 1766407200000),
-    (3, 'Дана Қасымова', 'dana@example.com', 'k7V+pTt1Vw614E6bHCCDZHcrLvToi09T1qH3BMbLfBg=', 'B+LxOUsOqA4q3KAQ6oMY3w==', 1766410800000),
-    (4, 'Ерлан Оспанов', 'erlan@example.com', 'O3W4JQBK6tsEbprJT0ifI5u+F2ECuRbgzr1np5l/J9Y=', 'LRo1ImyOGxBBhTj4qrY1tQ==', 1766414400000),
-    (5, 'Мадина Төлеуова', 'madina@example.com', 'PVL3inncrV2ws5o3GP6wKXhQuFz9kEkch9uNHMz6bh0=', 'sZqATXz2BQoo2U3wKVE19Q==', 1766418000000);
+    (1, 'Айгерім Серікова', 'aigerim@example.com', 'd2RE5aJoQNMNdwtX0atSb2DDwSc7ky3bYBqOnVy6qKY=', 'iCp63F+SB0p3IbbjlhEoVQ==', 1797939600000),
+    (2, 'Нұрлан Ахметов', 'nurlan@example.com', 'MYUNzWNsn48eu6c56aDQUj6xokXoeUBXFdufrNXkYQM=', '2bIZrrddeElKHoggaUhf0g==', 1797943200000),
+    (3, 'Дана Қасымова', 'dana@example.com', 'k7V+pTt1Vw614E6bHCCDZHcrLvToi09T1qH3BMbLfBg=', 'B+LxOUsOqA4q3KAQ6oMY3w==', 1797946800000),
+    (4, 'Ерлан Оспанов', 'erlan@example.com', 'O3W4JQBK6tsEbprJT0ifI5u+F2ECuRbgzr1np5l/J9Y=', 'LRo1ImyOGxBBhTj4qrY1tQ==', 1797950400000),
+    (5, 'Мадина Төлеуова', 'madina@example.com', 'PVL3inncrV2ws5o3GP6wKXhQuFz9kEkch9uNHMz6bh0=', 'sZqATXz2BQoo2U3wKVE19Q==', 1797954000000);
 INSERT INTO tracks VALUES
-    (9000000000000000, 'Адай', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000001, 'Сарыарқа', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000002, 'Балбырауын', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000003, 'Серпер', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000004, 'Төремұрат', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000005, 'Қызыл қайың', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000006, 'Ақсақ киік', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000007, 'Ақбай', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000008, 'Кішкентай', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000009, 'Бұлбұл', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000010, 'Байжұма', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000011, 'Әсем қоңыр', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000012, 'Той бастар', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000013, 'Саржайлау', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000014, 'Сылқылдақ', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000015, 'Былқылдақ', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000016, 'Бес төре', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000017, 'Көкейкесті', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000018, 'Жігер', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000019, 'Қосалқа', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000020, 'Топан', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000021, 'Көрұғлы', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000022, 'Құдаша', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000023, 'Домалатпай', 'Қазанғап', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000024, 'Ақжелең', 'Қазанғап', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000025, 'Көкіл', 'Қазанғап', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000026, 'Қаратау шертпесі', 'Сүгір', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000027, 'Бозінген', 'Сүгір', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000028, 'Телқоңыр', 'Сүгір', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000029, 'Жезкиік', 'Ықылас', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000030, 'Ерден', 'Ықылас', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000031, 'Қасқыр', 'Ықылас', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000032, 'Қоңыр', 'Қорқыт ата', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000033, 'Желмая', 'Қорқыт ата', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000034, 'Аққу', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000035, 'Әлқисса', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000036, 'Ата толғауы', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000037, 'Махамбет', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000038, 'Ақсақ құлан', 'Халық күйі', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000039, 'Нар идірген', 'Халық күйі', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000000040, 'Боз айғыр', 'Халық күйі', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010000, 'Қанеки, тілім, сөйлеші', 'Нұртуған', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010001, 'Терме', 'Алмас Алматов', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010002, 'Терме', 'Бекболат Тілеуханов', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010003, 'Терме', 'Елмұра Жаңабергенова', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010004, 'Терме', 'Ұлжан Байбосынова', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010005, 'Терме', 'Майлықожа', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010006, 'Терме', 'Құлыншақ', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010007, 'Терме', 'Шораяқтың Омары', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010008, 'Терме', 'Нартай Бекежанов', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010009, 'Терме', 'Балқы Базар', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010010, 'Терме', 'Тұрмағамбет Ізтілеуов', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000),
-    (9000000000010011, 'Терме', 'Кете Жүсіп', NULL, NULL, NULL, NULL, NULL, NULL, 1766400000000);
+    (9000000000000000, 'Адай', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000001, 'Сарыарқа', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000002, 'Балбырауын', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000003, 'Серпер', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000004, 'Төремұрат', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000005, 'Қызыл қайың', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000006, 'Ақсақ киік', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000007, 'Ақбай', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000008, 'Кішкентай', 'Құрманғазы', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000009, 'Бұлбұл', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000010, 'Байжұма', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000011, 'Әсем қоңыр', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000012, 'Той бастар', 'Дина Нұрпейісова', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000013, 'Саржайлау', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000014, 'Сылқылдақ', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000015, 'Былқылдақ', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000016, 'Бес төре', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000017, 'Көкейкесті', 'Тәттімбет', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000018, 'Жігер', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000019, 'Қосалқа', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000020, 'Топан', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000021, 'Көрұғлы', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000022, 'Құдаша', 'Дәулеткерей', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000023, 'Домалатпай', 'Қазанғап', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000024, 'Ақжелең', 'Қазанғап', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000025, 'Көкіл', 'Қазанғап', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000026, 'Қаратау шертпесі', 'Сүгір', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000027, 'Бозінген', 'Сүгір', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000028, 'Телқоңыр', 'Сүгір', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000029, 'Жезкиік', 'Ықылас', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000030, 'Ерден', 'Ықылас', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000031, 'Қасқыр', 'Ықылас', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000032, 'Қоңыр', 'Қорқыт ата', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000033, 'Желмая', 'Қорқыт ата', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000034, 'Аққу', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000035, 'Әлқисса', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000036, 'Ата толғауы', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000037, 'Махамбет', 'Нұрғиса Тілендиев', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000038, 'Ақсақ құлан', 'Халық күйі', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000039, 'Нар идірген', 'Халық күйі', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000000040, 'Боз айғыр', 'Халық күйі', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010000, 'Қанеки, тілім, сөйлеші', 'Нұртуған', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010001, 'Терме', 'Алмас Алматов', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010002, 'Терме', 'Бекболат Тілеуханов', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010003, 'Терме', 'Елмұра Жаңабергенова', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010004, 'Терме', 'Ұлжан Байбосынова', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010005, 'Терме', 'Майлықожа', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010006, 'Терме', 'Құлыншақ', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010007, 'Терме', 'Шораяқтың Омары', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010008, 'Терме', 'Нартай Бекежанов', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010009, 'Терме', 'Балқы Базар', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010010, 'Терме', 'Тұрмағамбет Ізтілеуов', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000),
+    (9000000000010011, 'Терме', 'Кете Жүсіп', NULL, NULL, NULL, NULL, NULL, NULL, 1797936000000);
 INSERT INTO catalog_tracks (trackId, section, position) VALUES
     (9000000000000000, 'KUI', 0),
     (9000000000000001, 'KUI', 1),
@@ -281,10 +281,23 @@ INSERT INTO catalog_tracks (trackId, section, position) VALUES
     (9000000000010009, 'TERME', 9),
     (9000000000010010, 'TERME', 10),
     (9000000000010011, 'TERME', 11);
-INSERT INTO playlists (id, userId, name, createdAt) VALUES (1, 1, 'Менің күйлерім', 1766400000000);
-INSERT INTO playlist_tracks VALUES (1, 9000000000000000, 1766400000000), (1, 9000000000000034, 1766400001000);
-INSERT INTO track_reactions VALUES (1, 9000000000000034, 1, 1766400000000);
-INSERT INTO listen_history VALUES (1, 9000000000000000, 7, 1766400000000), (1, 9000000000000034, 12, 1766400002000);
+INSERT INTO playlists (id, userId, name, createdAt) VALUES (1, 1, 'Менің күйлерім', 1797936000000);
+INSERT INTO playlist_tracks VALUES (1, 9000000000000000, 1797936000000), (1, 9000000000000034, 1797936001000);
+INSERT INTO track_reactions VALUES (1, 9000000000000034, 1, 1797936000000);
+INSERT INTO listen_history VALUES (1, 9000000000000000, 7, 1797936000000), (1, 9000000000000034, 12, 1797936002000);
+INSERT INTO playlists (id, userId, name, createdAt) VALUES (2, 2, 'Жолға арналған', 1798022400000), (3, 3, 'Термелер', 1798026000000);
+INSERT INTO playlist_tracks VALUES (2, 9000000000000001, 1798022500000), (2, 9000000000000002, 1798022600000), (3, 9000000000010000, 1798026100000);
+INSERT INTO track_reactions VALUES (2, 9000000000000001, 1, 1798022700000), (3, 9000000000000013, 1, 1798026200000), (4, 9000000000000020, 0, 1798031000000);
+INSERT INTO listen_history VALUES (2, 9000000000000001, 9, 1798022700000), (2, 9000000000000002, 4, 1798022800000), (3, 9000000000000013, 6, 1798026200000), (4, 9000000000000020, 1, 1798031000000), (5, 9000000000000000, 3, 1798033000000);
+INSERT INTO albums VALUES (-101, 'Дала күйлері (мысал)', 'Құрманғазы', NULL, 2024, 'Күй', 9, 1797936000000), (-102, 'Арқа шертпесі (мысал)', 'Тәттімбет', NULL, 2023, 'Күй', 5, 1797936000000);
+INSERT INTO reviews VALUES (1, -101, 'Дала күйлері (мысал)', 'Құрманғазы', NULL, 5, 'Адай ерекше ұнады', 1797939600000), (2, -102, 'Арқа шертпесі (мысал)', 'Тәттімбет', NULL, 4, 'Кешке тыңдауға жақсы', 1798022900000);
+INSERT INTO artists VALUES ('Құрманғазы', '', 0), ('Дина Нұрпейісова', '', 1), ('Тәттімбет', '', 2);
+INSERT INTO followed_artists VALUES (1, 'Құрманғазы', NULL, 1797939700000), (3, 'Тәттімбет', NULL, 1798026300000);
+INSERT INTO lyrics VALUES (9000000000010000, '(терменің мәтіні осы бағанда сақталады)');
+INSERT INTO saved_tracks VALUES (1, 1, 'file:mysal', 'Менің жазбам', 'Айгерім', NULL, '', 95000, 'mysal-fail', 1797940000000);
+INSERT INTO catalog_batches VALUES ('heritage:KUI:1', 1797936000000), ('heritage:TERME:1', 1797936000000);
+INSERT INTO trending_tracks VALUES (9000000000000000, 0, 1797936000000), (9000000000000034, 1, 1797936000000);
+INSERT INTO search_results VALUES ('адай', 'TRACK', 9000000000000000, 0, 1797941000000);
 
 -- ===== Қорғауда көрсетуге болатын сұраныстар =====
 -- Барлық клиент: id, аты, поштасы, құпия сөзінің хэші

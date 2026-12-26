@@ -30,12 +30,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kz.student.muzkatalog.R
+import kz.student.muzkatalog.domain.model.KuiHistory
 import kz.student.muzkatalog.domain.model.Track
 import kz.student.muzkatalog.player.PlayerState
 import kz.student.muzkatalog.player.playable
 import kz.student.muzkatalog.ui.components.Artwork
 import kz.student.muzkatalog.ui.components.FullScreenLoading
 import kz.student.muzkatalog.ui.components.ScreenTopBar
+import kz.student.muzkatalog.ui.kui.KuishiInfo
 import kz.student.muzkatalog.ui.library.MusicRow
 import kz.student.muzkatalog.ui.theme.Spacing
 
@@ -119,6 +121,8 @@ private fun ArtistContent(
                         Button(onClick = onToggleFollow) { Text(stringResource(R.string.artist_follow)) }
                     }
                     Spacer(Modifier.height(Spacing.l))
+                    // Тек күйшілерде бар: өмірі және күйлерінің тарихы
+                    KuiHistory.of(state.artist.name)?.let { KuishiInfo(it, Modifier.padding(horizontal = Spacing.l)) }
                 }
             }
             items(queue, key = { it.id }) { track ->

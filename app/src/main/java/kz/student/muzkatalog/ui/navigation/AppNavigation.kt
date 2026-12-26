@@ -70,6 +70,7 @@ import kz.student.muzkatalog.ui.auth.RegisterRoute
 import kz.student.muzkatalog.ui.catalog.CatalogRoute
 import kz.student.muzkatalog.ui.components.MiniPlayer
 import kz.student.muzkatalog.ui.components.dawnBackdrop
+import kz.student.muzkatalog.ui.kui.KuiHistoryScreen
 import kz.student.muzkatalog.ui.library.LibraryRoute
 import kz.student.muzkatalog.ui.player.FullSongStatus
 import kz.student.muzkatalog.ui.player.PlayerRoute
@@ -89,6 +90,7 @@ import kz.student.muzkatalog.ui.reviews.ReviewEditorRoute
 import kz.student.muzkatalog.ui.reviews.ReviewEditorViewModel
 import kz.student.muzkatalog.ui.reviews.ReviewsRoute
 import kz.student.muzkatalog.ui.search.SearchRoute
+import kz.student.muzkatalog.ui.stats.StatsRoute
 import kz.student.muzkatalog.ui.theme.Radius
 import kz.student.muzkatalog.ui.theme.Spacing
 
@@ -109,6 +111,8 @@ object Routes {
     const val PROFILE = "profile"
     const val PROFILE_PASSWORD = "profile/password"
     const val PROFILE_ABOUT = "profile/about"
+    const val STATS = "stats"
+    const val KUI_HISTORY = "kui"
     const val PROFILE_DATABASE = "profile/database"
     const val ALBUM = "album/{${AlbumViewModel.ARG_ALBUM_ID}}"
     const val PLAYLIST = "playlist/{${PlaylistDetailViewModel.ARG_PLAYLIST_ID}}"
@@ -244,6 +248,7 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
                                 waveMode = waveMode,
                                 onWave = playerViewModel::playWave,
                                 onOpenOffline = { navController.openOffline() },
+                                onKuiHistory = { navController.navigate(Routes.KUI_HISTORY) { launchSingleTop = true } },
                                 onPlay = playerViewModel::playQueue,
                                 onArtistClick = { navController.navigate(Routes.artist(it.name)) }
                             )
@@ -303,6 +308,7 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
                         onBack = { navController.popBackStack() },
                         onPlaylists = { navController.navigateToTopLevel(Routes.PLAYLISTS) },
                         onReviews = { navController.navigateToTopLevel(Routes.REVIEWS) },
+                        onStats = { navController.navigate(Routes.STATS) { launchSingleTop = true } },
                         onChangePassword = { navController.navigate(Routes.PROFILE_PASSWORD) { launchSingleTop = true } },
                         onAbout = { navController.navigate(Routes.PROFILE_ABOUT) { launchSingleTop = true } },
                         onDatabase = { navController.navigate(Routes.PROFILE_DATABASE) { launchSingleTop = true } }
@@ -310,6 +316,15 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
                 }
                 composable(Routes.PROFILE_PASSWORD) {
                     ChangePasswordRoute(onClose = { navController.popBackStack() })
+                }
+                composable(Routes.STATS) {
+                    StatsRoute(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.KUI_HISTORY) {
+                    KuiHistoryScreen(
+                        onBack = { navController.popBackStack() },
+                        onKuishiClick = { navController.navigate(Routes.artist(it)) }
+                    )
                 }
                 composable(Routes.PROFILE_DATABASE) {
                     DatabaseRoute(onBack = { navController.popBackStack() })

@@ -2,6 +2,7 @@ package kz.student.muzkatalog.data.repository
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kz.student.muzkatalog.data.auth.SessionStore
@@ -22,9 +23,11 @@ import kz.student.muzkatalog.data.remote.JamendoApi
 import kz.student.muzkatalog.data.remote.LrclibApi
 import kz.student.muzkatalog.data.remote.dto.LrclibLyricsDto
 import kz.student.muzkatalog.domain.model.Artist
+import kz.student.muzkatalog.domain.model.ListeningStats
 import kz.student.muzkatalog.domain.model.Lyrics
 import kz.student.muzkatalog.domain.model.Reaction
 import kz.student.muzkatalog.domain.model.Track
+import kz.student.muzkatalog.domain.model.TrackPlays
 
 /** Ұнаған тректер, тарих, жазылымдар және ән мәтіні. Бәрі Room-да, интернетсіз де ашылады. */
 interface UserMusicRepository {
@@ -35,6 +38,7 @@ interface UserMusicRepository {
     suspend fun setReaction(track: Track, reaction: Reaction?)
 
     fun observeHistory(): Flow<List<Track>>
+    fun observeStats(): Flow<ListeningStats>
     suspend fun recordPlay(track: Track)
     suspend fun clearHistory()
 
@@ -90,6 +94,21 @@ class UserMusicRepositoryImpl(
     }
 
     override suspend fun clearHistory() = dao.clearHistory(session.requireUserId())
+
+    override fun observeStats(): Flow<ListeningStats> = session.forCurrentUser(ListeningStats()) { userId ->
+        combine(
+            dao.observeTotals(userId), dao.observeTopArtists(userId), dao.observeTopTracks(userId), dao.observeTopGenres(userId)
+        ) { totals, artists, tracks, genres ->
+            ListeningStats(
+                plays = totals.plays,
+                tracks = totals.tracks,
+                artists = totals.artists,
+                topArtists = artists,
+                topTracks = tracks.map { TrackPlays(it.track.toTrack(), it.plays) },
+                topGenres = genres
+            )
+        }
+    }
 
     override fun observeFollowed(): Flow<List<Artist>> = session.forCurrentUser(emptyList()) { userId ->
         dao.observeFollowed(userId).map { list -> list.map { Artist(it.artistName, it.imageUrl) } }
