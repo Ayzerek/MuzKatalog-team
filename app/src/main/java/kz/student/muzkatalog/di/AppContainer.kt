@@ -17,7 +17,6 @@ import kz.student.muzkatalog.data.audio.DeviceAudioStorage
 import kz.student.muzkatalog.data.auth.PrefsSessionStore
 import kz.student.muzkatalog.data.auth.SessionStore
 import kz.student.muzkatalog.data.local.AppDatabase
-import kz.student.muzkatalog.data.local.DatabaseInspector
 import kz.student.muzkatalog.data.mapper.isSameSong
 import kz.student.muzkatalog.data.remote.NetworkModule
 import kz.student.muzkatalog.data.repository.AuthRepository
@@ -56,7 +55,6 @@ import kz.student.muzkatalog.player.WaveStation
 class AppContainer(context: Context) {
 
     private val database = AppDatabase.create(context)
-    val databaseInspector = DatabaseInspector(database)
     private val httpClient = NetworkModule.createClient()
     private val audioStorage = DeviceAudioStorage(context, httpClient)
 

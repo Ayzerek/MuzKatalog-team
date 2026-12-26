@@ -71,6 +71,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -86,9 +87,11 @@ import kz.student.muzkatalog.player.PlayerState
 import kz.student.muzkatalog.player.playable
 import kz.student.muzkatalog.ui.components.Artwork
 import kz.student.muzkatalog.ui.components.FullScreenLoading
+import kz.student.muzkatalog.ui.components.LayoutButton
 import kz.student.muzkatalog.ui.components.StateMessage
 import kz.student.muzkatalog.ui.components.body
 import kz.student.muzkatalog.ui.components.listDuration
+import kz.student.muzkatalog.ui.components.rememberKazakhLayout
 import kz.student.muzkatalog.ui.components.title
 import kz.student.muzkatalog.ui.theme.Spacing
 import kz.student.muzkatalog.ui.theme.TabularNumbers
@@ -373,22 +376,26 @@ private fun SavedList(
 @Composable
 private fun FreeSearchField(query: String, onQueryChange: (String) -> Unit, onSearch: () -> Unit) {
     val focusManager = LocalFocusManager.current
+    val layout = rememberKazakhLayout()
     TextField(
         value = query,
-        onValueChange = onQueryChange,
+        onValueChange = { onQueryChange(layout.convert(it)) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.l),
         placeholder = { Text(stringResource(R.string.library_search_hint)) },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = {
-                    onQueryChange("")
-                    onSearch() // бос сөз – танымал тректер
-                }) {
-                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = {
+                        onQueryChange("")
+                        onSearch() // бос сөз – танымал тректер
+                    }) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
+                    }
                 }
+                LayoutButton(layout)
             }
         },
         singleLine = true,
@@ -399,7 +406,7 @@ private fun FreeSearchField(query: String, onQueryChange: (String) -> Unit, onSe
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent
         ),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, hintLocales = LocaleList("kk,ru")),
         keyboardActions = KeyboardActions(onSearch = {
             focusManager.clearFocus()
             onSearch()

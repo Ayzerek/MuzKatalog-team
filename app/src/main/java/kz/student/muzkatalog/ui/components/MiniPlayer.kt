@@ -1,22 +1,22 @@
 package kz.student.muzkatalog.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -50,17 +50,10 @@ fun MiniPlayer(
     onClose: () -> Unit,
     onOpen: () -> Unit,
     onNext: () -> Unit,
-    /** YouTube видеосы тұратын орын. */
-    videoSlot: Modifier,
     modifier: Modifier = Modifier
 ) {
     val track = state.track ?: return
     val ink = MaterialTheme.colorScheme.onSurface
-    if (state.isVideo && !state.hasError) {
-        MiniVideoPlayer(state, track, onTogglePause, onClose, onOpen, onNext, videoSlot, modifier)
-        return
-    }
-
     Surface(
         onClick = onOpen,
         shape = Radius.panel,
@@ -114,68 +107,52 @@ fun MiniPlayer(
     }
 }
 
-/** YouTube-тағы ән: сол жақта видео (YouTube ережесі бойынша 200 dp-ден кем емес), оң жақта басқару. */
+/**
+ * Басқа беттерде бұрышта тұратын шағын видео. Беттің енін алмайды, астындағы тізім көрініп тұрады.
+ * YouTube ережесі: видео 200×200-ден кіші болмайды және бетін ештеңе жаппайды, сондықтан батырмалар жанында.
+ */
 @Composable
-private fun MiniVideoPlayer(
+fun FloatingVideo(
     state: PlayerState,
-    track: Track,
     onTogglePause: () -> Unit,
-    onClose: () -> Unit,
+    onMinimize: () -> Unit,
     onOpen: () -> Unit,
     onNext: () -> Unit,
     videoSlot: Modifier,
-    modifier: Modifier
+    modifier: Modifier = Modifier
 ) {
-    Row(modifier.fillMaxWidth()) {
-        Box(
-            Modifier
-                .size(Spacing.miniVideo)
-                .then(videoSlot)
-        ) {
-            // Видео дайын болғанша мұқабасы тұрады
-            Artwork(track.artworkUrl, Modifier.fillMaxSize(), Radius.none, track.name)
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .height(Spacing.miniVideo)
-                .clickable(onClickLabel = stringResource(R.string.player_open), onClick = onOpen)
-                .padding(start = Spacing.m, bottom = Spacing.s)
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                IconButton(onClick = onOpen) {
-                    Icon(Icons.Outlined.OpenInFull, contentDescription = stringResource(R.string.player_open))
-                }
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.player_close))
-                }
-            }
-            Text(track.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                text = track.artistName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.weight(1f))
-            LinearProgressIndicator(
-                progress = { state.progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = Spacing.m),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
-                drawStopIndicator = {}
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+    val track = state.track ?: return
+    Surface(
+        shape = Radius.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = Spacing.s,
+        modifier = modifier
+    ) {
+        Row(Modifier.padding(start = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs)) {
+            Box(
+                Modifier
+                    .size(Spacing.miniVideo)
+                    .then(videoSlot)
             ) {
+                // Видео дайын болғанша мұқабасы тұрады
+                Artwork(track.artworkUrl, Modifier.fillMaxSize(), Radius.none, track.name)
+            }
+            Column(
+                modifier = Modifier
+                    .width(Spacing.miniVideoButtons)
+                    .height(Spacing.miniVideo),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onMinimize) {
+                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = stringResource(R.string.video_minimize))
+                }
                 PlayPauseButton(state, onTogglePause)
                 IconButton(onClick = onNext, enabled = state.hasNext) {
                     Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.player_next))
+                }
+                IconButton(onClick = onOpen) {
+                    Icon(Icons.Outlined.OpenInFull, contentDescription = stringResource(R.string.player_open))
                 }
             }
         }
@@ -204,7 +181,7 @@ private fun PlayPauseButton(state: PlayerState, onClick: () -> Unit) {
 
 @Composable
 private fun PlayerState.statusText(): String = when {
-    isVideo -> stringResource(R.string.player_full_failed)
+    isVideo && hasError -> stringResource(R.string.player_full_failed)
     hasError -> stringResource(if (track?.isFullTrack == true) R.string.library_play_error else R.string.player_error)
     isLoading -> stringResource(if (track?.isFullTrack == true) R.string.loading else R.string.player_loading)
     else -> stringResource(

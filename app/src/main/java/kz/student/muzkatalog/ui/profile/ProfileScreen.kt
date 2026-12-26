@@ -31,7 +31,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MusicVideo
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +53,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kz.student.muzkatalog.BuildConfig
 import kz.student.muzkatalog.R
 import kz.student.muzkatalog.domain.model.AppTheme
 import kz.student.muzkatalog.domain.model.User
@@ -75,7 +73,6 @@ fun ProfileRoute(
     onStats: () -> Unit,
     onChangePassword: () -> Unit,
     onAbout: () -> Unit,
-    onDatabase: () -> Unit,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -92,7 +89,6 @@ fun ProfileRoute(
         onStats = onStats,
         onChangePassword = onChangePassword,
         onAbout = onAbout,
-        onDatabase = onDatabase,
         onToggleYoutube = viewModel::toggleYoutube,
         onOpenDialog = { dialog = it }
     )
@@ -143,7 +139,6 @@ fun ProfileScreen(
     onStats: () -> Unit,
     onChangePassword: () -> Unit,
     onAbout: () -> Unit,
-    onDatabase: () -> Unit,
     onToggleYoutube: () -> Unit,
     onOpenDialog: (ProfileDialog) -> Unit
 ) {
@@ -193,10 +188,6 @@ fun ProfileScreen(
                     title = R.string.profile_clear_cache,
                     subtitle = stringResource(R.string.profile_clear_cache_hint)
                 ) { onOpenDialog(ProfileDialog.CLEAR_CACHE) }
-                // Базада барлық аккаунт көрінеді, сондықтан релиз нұсқада бұл бет жоқ
-                if (BuildConfig.DEBUG) {
-                    ProfileRow(Icons.Outlined.Storage, R.string.db_title, stringResource(R.string.db_hint), onClick = onDatabase)
-                }
                 ProfileRow(Icons.Outlined.Info, R.string.profile_about, onClick = onAbout)
 
                 Spacer(Modifier.height(Spacing.xl))
@@ -339,7 +330,7 @@ private fun ProfilePreview() {
     MuzKatalogTheme {
         ProfileScreen(
             state = ProfileUiState(User(1, "Айгерім", "aigerim@example.com"), playlistCount = 3, reviewCount = 5),
-            onBack = {}, onPlaylists = {}, onReviews = {}, onStats = {}, onChangePassword = {}, onAbout = {}, onDatabase = {}, onToggleYoutube = {},
+            onBack = {}, onPlaylists = {}, onReviews = {}, onStats = {}, onChangePassword = {}, onAbout = {}, onToggleYoutube = {},
             onOpenDialog = {}
         )
     }

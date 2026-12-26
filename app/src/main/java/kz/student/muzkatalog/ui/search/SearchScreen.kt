@@ -1,7 +1,5 @@
 package kz.student.muzkatalog.ui.search
 
-import android.content.Context
-import android.content.SharedPreferences
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,14 +42,9 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -63,12 +56,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kz.student.muzkatalog.R
-import kz.student.muzkatalog.data.mapper.fromKazakhLayout
 import kz.student.muzkatalog.data.repository.AppError
 import kz.student.muzkatalog.domain.model.Album
 import kz.student.muzkatalog.domain.model.Track
 import kz.student.muzkatalog.ui.components.Artwork
 import kz.student.muzkatalog.ui.components.FullScreenLoading
+import kz.student.muzkatalog.ui.components.LayoutButton
 import kz.student.muzkatalog.ui.components.OfflineBanner
 import kz.student.muzkatalog.ui.components.StateMessage
 import kz.student.muzkatalog.ui.components.ThemeButton
@@ -76,6 +69,7 @@ import kz.student.muzkatalog.ui.components.body
 import kz.student.muzkatalog.ui.components.brandColors
 import kz.student.muzkatalog.ui.components.glass
 import kz.student.muzkatalog.ui.components.listDuration
+import kz.student.muzkatalog.ui.components.rememberKazakhLayout
 import kz.student.muzkatalog.ui.components.rememberThemeToggle
 import kz.student.muzkatalog.ui.components.title
 import kz.student.muzkatalog.ui.theme.MuzKatalogTheme
@@ -86,7 +80,6 @@ import kz.student.muzkatalog.ui.theme.TabularNumbers
 /** «Барлығы» сүзгісінде көрсетілетін ең көп элемент саны. */
 private const val PREVIEW_ALBUMS = 6
 private const val PREVIEW_TRACKS = 5
-private const val KEY_LAYOUT = "kazakh_layout"
 
 /** Stateful: ViewModel-ді алып, күйді төмендегі stateless экранға береді (state hoisting). */
 @Composable
@@ -166,15 +159,11 @@ fun SearchScreen(
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
     val focusManager = LocalFocusManager.current
-    // Қосулы болса, компьютер пернетақтасы (эмулятор) қазақша жазады
-    // Таңдау есте сақталады: қолданбаны қайта қосқанда да ҚАЗ болып тұрады. Preview-та prefs жоқ
-    val context = LocalContext.current
-    val prefs: SharedPreferences? = remember { context.getSharedPreferences("search", Context.MODE_PRIVATE) }
-    var isKazakhLayout by rememberSaveable { mutableStateOf(prefs?.getBoolean(KEY_LAYOUT, false) == true) }
+    val layout = rememberKazakhLayout()
     // Сызығы жоқ, толық дөңгелек өріс (DESIGN.md: pill)
     TextField(
         value = query,
-        onValueChange = { onQueryChange(if (isKazakhLayout) it.fromKazakhLayout() else it) },
+        onValueChange = { onQueryChange(layout.convert(it)) },
         modifier = modifier,
         placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
@@ -185,12 +174,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
                         Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear))
                     }
                 }
-                TextButton(onClick = {
-                    isKazakhLayout = !isKazakhLayout
-                    prefs?.edit()?.putBoolean(KEY_LAYOUT, isKazakhLayout)?.apply()
-                }) {
-                    Text(stringResource(if (isKazakhLayout) R.string.search_layout_kk else R.string.search_layout_en))
-                }
+                LayoutButton(layout)
             }
         },
         singleLine = true,

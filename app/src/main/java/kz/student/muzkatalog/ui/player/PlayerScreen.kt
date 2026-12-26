@@ -5,10 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,6 +74,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.coerceIn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kz.student.muzkatalog.R
@@ -255,13 +258,20 @@ fun PlayerScreen(
     val hasVideo = state.isVideo && !state.hasError
 
     Surface(color = MaterialTheme.colorScheme.background, contentColor = ink, modifier = Modifier.fillMaxSize()) {
-        Box(
+        BoxWithConstraints(
             Modifier
                 .fillMaxSize()
                 .dawnBackdrop(MaterialTheme.colorScheme.background)
                 .systemBarsPadding(),
             contentAlignment = Alignment.TopCenter
         ) {
+            // Кіші экранда бәрі сыюы керек: ойнату батырмалары видеоның жанына көшеді, табақ ән атының қасына түседі
+            val isCompact = hasVideo && maxHeight < Spacing.playerCompactHeight
+            val vinylSize = when {
+                !hasVideo -> Spacing.playerVinylLarge
+                isCompact -> (maxHeight - Spacing.playerFixedCompact).coerceIn(Spacing.playerVinylMin, Spacing.playerVinylCompact)
+                else -> (maxHeight - Spacing.playerFixedVideo).coerceIn(Spacing.playerVinylMin, Spacing.playerVinyl)
+            }
             Column(
                 modifier = Modifier
                     .widthIn(max = Spacing.playerMaxWidth)
@@ -285,25 +295,47 @@ fun PlayerScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Spacing.l)
                     ) {
-                        if (lyricsPane == null) {
+                        if (lyricsPane == null && !isCompact) {
                             // Беттің негізгі суреті – мұқабасы айналып тұрған табақ
                             Vinyl(
                                 coverUrl = track.artworkUrl,
                                 name = track.name,
                                 spinning = state.isPlaying && !state.isLoading,
-                                modifier = Modifier.size(if (hasVideo) Spacing.playerVinyl else Spacing.playerVinylLarge),
+                                modifier = Modifier.size(vinylSize),
                                 labelFraction = 0.66f
                             )
                         }
                         GlassCard {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TrackTitle(track, state.hasError && !state.isVideo, muted, onOpenArtist, Modifier.weight(1f))
-                                ReactionButton(Reaction.LIKE, actions.reaction, onReaction)
-                                ReactionButton(Reaction.DISLIKE, actions.reaction, onReaction)
+                            if (isCompact) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Vinyl(
+                                        coverUrl = track.artworkUrl,
+                                        name = track.name,
+                                        spinning = state.isPlaying && !state.isLoading,
+                                        modifier = Modifier.size(vinylSize),
+                                        labelFraction = 0.66f
+                                    )
+                                    Column(Modifier.weight(1f)) {
+                                        TrackTitle(track, false, muted, onOpenArtist, maxLines = 1)
+                                        Row {
+                                            ReactionButton(Reaction.LIKE, actions.reaction, onReaction)
+                                            ReactionButton(Reaction.DISLIKE, actions.reaction, onReaction)
+                                        }
+                                    }
+                                }
+                            } else {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TrackTitle(track, state.hasError && !state.isVideo, muted, onOpenArtist, Modifier.weight(1f))
+                                    ReactionButton(Reaction.LIKE, actions.reaction, onReaction)
+                                    ReactionButton(Reaction.DISLIKE, actions.reaction, onReaction)
+                                }
                             }
                             if (state.isVideo && state.hasError) FailedNote(muted, onRetry, onOpenYoutube)
                             SeekBar(state, ink, muted, onSeek)
-                            Controls(state, onPrevious, onTogglePause, onNext)
+                            if (!isCompact) Controls(state, onPrevious, onTogglePause, onNext)
                             Spacer(Modifier.height(Spacing.s))
                             PlayerActionBar(
                                 actions = actions,
@@ -326,8 +358,10 @@ fun PlayerScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.l)
+                            .background(glass(), Radius.panel)
+                            .padding(Spacing.m)
                             .height(Spacing.miniVideo),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.m)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s)
                     ) {
                         Box(
                             Modifier
@@ -335,10 +369,10 @@ fun PlayerScreen(
                                 .background(Color.Black)
                                 .then(videoSlot)
                         )
-                        if (lyricsPane == null) {
-                            VideoSide(state.upNext, muted, onPlayNext, onVideoOff, Modifier.weight(1f))
-                        } else {
-                            VideoControls(track, state, muted, onTogglePause, onNext, Modifier.weight(1f))
+                        when {
+                            lyricsPane != null -> VideoControls(track, state, muted, onTogglePause, onNext, Modifier.weight(1f))
+                            isCompact -> CompactControls(state, onPrevious, onTogglePause, onNext, onVideoOff, Modifier.weight(1f))
+                            else -> VideoSide(state.upNext, muted, onPlayNext, onVideoOff, Modifier.weight(1f))
                         }
                     }
                 }
@@ -388,6 +422,40 @@ private fun VideoSide(
             }
         }
         TextButton(onClick = onVideoOff) { Text(stringResource(R.string.video_off)) }
+    }
+}
+
+/** Кіші экран: ойнату батырмалары видеоның жанында, әрқашан көрініп тұрады. */
+@Composable
+private fun CompactControls(
+    state: PlayerState,
+    onPrevious: () -> Unit,
+    onTogglePause: () -> Unit,
+    onNext: () -> Unit,
+    onVideoOff: () -> Unit,
+    modifier: Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxHeight(),
+        verticalArrangement = Arrangement.SpaceEvenly,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        PlayButton(state, onTogglePause)
+        Row {
+            IconButton(onClick = onPrevious, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.player_previous))
+            }
+            IconButton(onClick = onNext, enabled = state.hasNext, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.player_next))
+            }
+        }
+        TextButton(onClick = onVideoOff) {
+            Text(
+                text = stringResource(R.string.video_off),
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
@@ -522,13 +590,14 @@ private fun TrackTitle(
     hasError: Boolean,
     muted: Color,
     onOpenArtist: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    maxLines: Int = 2
 ) {
     Column(modifier) {
         Text(
             text = track.name,
             style = MaterialTheme.typography.headlineSmall,
-            maxLines = 2,
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() }
         )

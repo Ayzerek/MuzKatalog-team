@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,6 +69,7 @@ import kz.student.muzkatalog.ui.auth.CodeViewModel
 import kz.student.muzkatalog.ui.auth.LoginRoute
 import kz.student.muzkatalog.ui.auth.RegisterRoute
 import kz.student.muzkatalog.ui.catalog.CatalogRoute
+import kz.student.muzkatalog.ui.components.FloatingVideo
 import kz.student.muzkatalog.ui.components.MiniPlayer
 import kz.student.muzkatalog.ui.components.dawnBackdrop
 import kz.student.muzkatalog.ui.kui.KuiHistoryScreen
@@ -84,7 +86,6 @@ import kz.student.muzkatalog.ui.playlists.PlaylistDetailViewModel
 import kz.student.muzkatalog.ui.playlists.PlaylistsRoute
 import kz.student.muzkatalog.ui.profile.AboutScreen
 import kz.student.muzkatalog.ui.profile.ChangePasswordRoute
-import kz.student.muzkatalog.ui.profile.DatabaseRoute
 import kz.student.muzkatalog.ui.profile.ProfileRoute
 import kz.student.muzkatalog.ui.reviews.ReviewEditorRoute
 import kz.student.muzkatalog.ui.reviews.ReviewEditorViewModel
@@ -113,7 +114,6 @@ object Routes {
     const val PROFILE_ABOUT = "profile/about"
     const val STATS = "stats"
     const val KUI_HISTORY = "kui"
-    const val PROFILE_DATABASE = "profile/database"
     const val ALBUM = "album/{${AlbumViewModel.ARG_ALBUM_ID}}"
     const val PLAYLIST = "playlist/{${PlaylistDetailViewModel.ARG_PLAYLIST_ID}}"
     /** Баға міндетті емес аргумент: альбом бетінде басылған жұлдыз (әдепкі 0). */
@@ -208,6 +208,12 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
     val isPlayerOpen = destination?.route == Routes.PLAYER
     val hasMiniPlayer = playerState.track != null && !isPlayerOpen
     val slots = remember { VideoSlots() }
+    var isVideoMinimized by rememberSaveable { mutableStateOf(false) }
+    // Ойнату басылса не басқа ән қосылса, видео қайта ашылады
+    LaunchedEffect(rawState.videoRequests) { isVideoMinimized = false }
+    // Видео бұрышта қалқып тұрады, ал жіңішке жолақ тек видеосыз әнге немесе жиналған видеоға керек
+    val hasFloatingVideo = hasMiniPlayer && playerState.isVideo && !playerState.hasError && !isVideoMinimized
+    val hasMiniBar = hasMiniPlayer && !hasFloatingVideo
     val app = LocalContext.current.applicationContext as MuzKatalogApp
     val playerSettings by app.container.playerSettings.settings.collectAsStateWithLifecycle()
 
@@ -222,12 +228,24 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
             bottomBar = {
                 BottomPanel(
                     playerState = playerState,
-                    hasMiniPlayer = hasMiniPlayer,
+                    hasMiniPlayer = hasMiniBar,
                     hasMenu = showBottomBar,
                     playerViewModel = playerViewModel,
-                    videoSlot = slots.modifier(VideoPlace.MINI),
                     onOpenPlayer = { navController.navigate(Routes.PLAYER) { launchSingleTop = true } }
                 ) { AppBottomBar(destination, navController) }
+            },
+            floatingActionButton = {
+                if (hasFloatingVideo) {
+                    FloatingVideo(
+                        state = playerState,
+                        onTogglePause = playerViewModel::togglePause,
+                        onMinimize = { isVideoMinimized = true },
+                        onOpen = { navController.navigate(Routes.PLAYER) { launchSingleTop = true } },
+                        onNext = playerViewModel::next,
+                        videoSlot = slots.modifier(VideoPlace.MINI),
+                        modifier = if (showBottomBar) Modifier else Modifier.navigationBarsPadding()
+                    )
+                }
             }
         ) { innerPadding ->
             NavHost(
@@ -235,7 +253,7 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
                 startDestination = Routes.SEARCH,
                 modifier = Modifier
                     .padding(innerPadding)
-                    .then(if (!showBottomBar && !hasMiniPlayer && destination?.route != Routes.PLAYER) Modifier.navigationBarsPadding() else Modifier)
+                    .then(if (!showBottomBar && !hasMiniBar && destination?.route != Routes.PLAYER) Modifier.navigationBarsPadding() else Modifier)
             ) {
                 composable(Routes.SEARCH) {
                     SearchRoute(
@@ -310,8 +328,7 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
                         onReviews = { navController.navigateToTopLevel(Routes.REVIEWS) },
                         onStats = { navController.navigate(Routes.STATS) { launchSingleTop = true } },
                         onChangePassword = { navController.navigate(Routes.PROFILE_PASSWORD) { launchSingleTop = true } },
-                        onAbout = { navController.navigate(Routes.PROFILE_ABOUT) { launchSingleTop = true } },
-                        onDatabase = { navController.navigate(Routes.PROFILE_DATABASE) { launchSingleTop = true } }
+                        onAbout = { navController.navigate(Routes.PROFILE_ABOUT) { launchSingleTop = true } }
                     )
                 }
                 composable(Routes.PROFILE_PASSWORD) {
@@ -325,9 +342,6 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
                         onBack = { navController.popBackStack() },
                         onKuishiClick = { navController.navigate(Routes.artist(it)) }
                     )
-                }
-                composable(Routes.PROFILE_DATABASE) {
-                    DatabaseRoute(onBack = { navController.popBackStack() })
                 }
                 composable(Routes.PROFILE_ABOUT) {
                     AboutScreen(onBack = { navController.popBackStack() })
@@ -388,6 +402,7 @@ private fun MainNavigation(navController: NavHostController = rememberNavControl
             song = song,
             speed = playerSettings.speed,
             bounds = slots[if (isPlayerOpen) VideoPlace.PLAYER else VideoPlace.MINI],
+            isMinimized = isVideoMinimized && !isPlayerOpen,
             onEnded = { if (playerSettings.autoplay) playerViewModel.next() }
         )
     }
@@ -400,7 +415,6 @@ private fun BottomPanel(
     hasMiniPlayer: Boolean,
     hasMenu: Boolean,
     playerViewModel: PlayerViewModel,
-    videoSlot: Modifier,
     onOpenPlayer: () -> Unit,
     menu: @Composable () -> Unit
 ) {
@@ -424,8 +438,7 @@ private fun BottomPanel(
                     onTogglePause = playerViewModel::togglePause,
                     onClose = playerViewModel::stop,
                     onOpen = onOpenPlayer,
-                    onNext = playerViewModel::next,
-                    videoSlot = videoSlot
+                    onNext = playerViewModel::next
                 )
             }
             if (hasMenu) menu()

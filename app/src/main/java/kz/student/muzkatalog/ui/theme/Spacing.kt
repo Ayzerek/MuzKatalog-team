@@ -53,14 +53,21 @@ object Spacing {
     val shelfCell = 136.dp
     val genreTile = 72.dp
     val navBar = 72.dp
-    val dbColumn = 112.dp
     val quickTile = 56.dp
     val miniPlayerHeight = 60.dp
     /** YouTube ережесі: плеер 200×200-ден кіші болмайды. */
     val miniVideo = 200.dp
+    val miniVideoButtons = 40.dp
     /** Плеердегі айналатын табақ. */
     val playerVinyl = 232.dp
     val playerVinylLarge = 300.dp
+    val playerVinylMin = 88.dp
+    val playerVinylCompact = 132.dp
+    /** Бұдан аласа экранда видеосы бар плеер ықшам түрге ауысады. */
+    val playerCompactHeight = 780.dp
+    /** Табақтан басқа бөліктердің биіктігі: кәдімгі және ықшам түрінде. */
+    val playerFixedVideo = 620.dp
+    val playerFixedCompact = 476.dp
 }
 
 /** Радиустар (DESIGN.md): мұқаба – картон қап, сондықтан бұрышы өткір; күйтабақ пен мини-плеер – дөңгелек. */

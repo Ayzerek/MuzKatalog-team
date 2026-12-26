@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 
 enum class VideoPlace { PLAYER, MINI }
@@ -33,18 +34,25 @@ class VideoSlots {
     }
 }
 
+private const val OFFSCREEN_PX = 100_000
+
 /**
  * Жалғыз YouTube плеері барлық беттің үстінде тұрады да, дайын орынға жылжиды. WebView қайта жасалмайды,
  * сондықтан бет ауысқанда ән үзілмейді. YouTube ережесі: видео көрініп тұруы керек, ең кіші өлшемі 200×200.
  */
 @Composable
-fun VideoHost(video: VideoViewModel, song: FullSong, speed: Float, bounds: Rect?, onEnded: () -> Unit) {
+fun VideoHost(video: VideoViewModel, song: FullSong, speed: Float, bounds: Rect?, isMinimized: Boolean, onEnded: () -> Unit) {
     // Келесі ән ізделіп жатқанда плеер жабылмайды, тек кідіреді
     var lastId by remember { mutableStateOf<String?>(null) }
     val videoId = song.videoId ?: lastId.takeIf { song.status == FullSongStatus.SEARCHING }
     LaunchedEffect(song.status, videoId) {
         lastId = videoId
         if (song.status == FullSongStatus.SEARCHING) video.controller.pause()
+    }
+    // YouTube ережесі: көрінбейтін видео ойнамауы керек. Кеш жүктелген видео да бірден кідіреді
+    val progress by video.progress.collectAsStateWithLifecycle()
+    LaunchedEffect(isMinimized, progress.isPlaying) {
+        if (isMinimized && progress.isPlaying) video.controller.pause()
     }
     if (videoId == null) return
     if (bounds == null) return
@@ -57,7 +65,8 @@ fun VideoHost(video: VideoViewModel, song: FullSong, speed: Float, bounds: Rect?
         onEnded = onEnded,
         onError = { video.onVideoError(videoId) },
         modifier = Modifier
-            .offset { IntOffset(bounds.left.roundToInt(), bounds.top.roundToInt()) }
+            // Жиналғанда WebView жойылмайды, экраннан тыс тұрады: ән тоқтаған жерінен жалғасады
+            .offset { IntOffset(bounds.left.roundToInt() + if (isMinimized) OFFSCREEN_PX else 0, bounds.top.roundToInt()) }
             .size(with(density) { bounds.width.toDp() }, with(density) { bounds.height.toDp() })
     )
 }

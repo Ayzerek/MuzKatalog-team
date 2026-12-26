@@ -273,7 +273,9 @@ private fun SectionChips(
     ) {
         Chip(R.string.filter_all, isSelected = selected == null && !showsArtists) { onSelect(null) }
         Chip(R.string.home_artists, isSelected = showsArtists, onClick = onArtists)
-        sections.forEach { section ->
+        // Күй мен терме – қолданбаның ерекшелігі, сондықтан қатар әрі бірінші тұрады
+        val heritage = listOf(CatalogSection.KUI, CatalogSection.TERME)
+        (heritage.filter { it in sections } + (sections - heritage)).forEach { section ->
             Chip(section.label(), isSelected = section == selected && !showsArtists) { onSelect(section) }
         }
     }
